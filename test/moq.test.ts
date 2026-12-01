@@ -51,6 +51,21 @@ describe("connectMoq", () => {
   });
 });
 
+describe("connectMoq deadline", () => {
+  it("gives up on a connect that never settles", async () => {
+    vi.useFakeTimers();
+    connect.mockImplementationOnce(
+      (_url: URL, props: { signal: AbortSignal }) =>
+        new Promise((_, reject) => props.signal.addEventListener("abort", () => reject(props.signal.reason))),
+    );
+    const pending = connectMoq({ ...relay, websocket_url: "wss://router.example/moq/ws/abc" });
+    const outcome = expect(pending).rejects.toThrow(/no connection after \d+ ms/);
+    await vi.advanceTimersByTimeAsync(60_000);
+    await outcome;
+    vi.useRealTimers();
+  });
+});
+
 describe("unwrapMoqConnectError", () => {
   it("spells out every cause of an AggregateError", () => {
     const error = unwrapMoqConnectError(

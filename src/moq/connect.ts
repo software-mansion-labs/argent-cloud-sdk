@@ -10,7 +10,15 @@ export interface ConnectOptions {
    * congestion control or pooling.
    */
   webtransport?: Omit<WebTransportOptions, "serverCertificateHashes">;
+  /** Gives up on the connect when it aborts, on top of the built-in deadline. */
+  signal?: AbortSignal;
 }
+
+/**
+ * How long a connect may take. Neither transport is sure to give up on its
+ * own: a proxy can accept the WebSocket's TCP connection and never answer.
+ */
+const CONNECT_TIMEOUT_MS = 20_000;
 
 /**
  * Opens a MoQ session to the simulator-server described by `info`.
@@ -22,6 +30,11 @@ export async function connectMoq(info: MoqInfo, options: ConnectOptions = {}) {
   const url = withToken(info.url, info.token);
   const fingerprint = decodeHexFingerprint(info.fingerprint);
 
+  const overdue = new AbortController();
+  const timer = setTimeout(
+    () => overdue.abort(new Error(`no connection after ${CONNECT_TIMEOUT_MS} ms`)),
+    CONNECT_TIMEOUT_MS,
+  );
   try {
     return await Connection.connect(url, {
       webtransport: {
@@ -29,9 +42,12 @@ export async function connectMoq(info: MoqInfo, options: ConnectOptions = {}) {
         serverCertificateHashes: [{ algorithm: "sha-256", value: fingerprint }],
       },
       websocket: websocketFallback(info),
+      signal: options.signal ? AbortSignal.any([overdue.signal, options.signal]) : overdue.signal,
     });
   } catch (err) {
     throw unwrapMoqConnectError(err, info.url);
+  } finally {
+    clearTimeout(timer);
   }
 }
 
