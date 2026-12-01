@@ -40,11 +40,15 @@ export interface Simulator {
  * `token` is the session's orchestrator token. It must be sent as `?token=` on
  * the connect URL — simulator-server rejects sessions without it, whether they
  * arrive directly or through the relay.
+ *
+ * `websocket_url` carries the same session over a WebSocket, for a network
+ * that lets no UDP out. A router or machine that cannot serve one omits it.
  */
 export interface MoqInfo {
   url: string;
   fingerprint: string;
   token: string;
+  websocket_url?: string;
 }
 
 /** `POST /auth/login` response. */

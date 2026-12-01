@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { unwrapMoqConnectError } from "../src/moq/connect.js";
+import { connectMoq, unwrapMoqConnectError } from "../src/moq/connect.js";
 import { createDirectFallbackState, openWithDirectFallback } from "../src/moq/fallback.js";
 import { decodeHexFingerprint } from "../src/moq/fingerprint.js";
 import type { MoqInfo } from "../src/types.js";
@@ -32,6 +32,22 @@ describe("decodeHexFingerprint", () => {
 
   it("rejects a string with no hex digits", () => {
     expect(() => decodeHexFingerprint("::::")).toThrow(/no hex digits/);
+  });
+});
+
+describe("connectMoq", () => {
+  it("races no WebSocket against an endpoint that offers none", async () => {
+    connect.mockClear();
+    await connectMoq(relay);
+    expect(connect.mock.calls[0]![1].websocket).toEqual({ enabled: false });
+  });
+
+  it("falls back to the endpoint's WebSocket, presenting the same token", async () => {
+    connect.mockClear();
+    await connectMoq({ ...relay, websocket_url: "wss://router.example/moq/ws/abc" });
+    const { websocket } = connect.mock.calls[0]![1];
+    expect(websocket.enabled).toBe(true);
+    expect(websocket.url.href).toBe("wss://router.example/moq/ws/abc?token=tok");
   });
 });
 
