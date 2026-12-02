@@ -24,7 +24,8 @@ const CONNECT_TIMEOUT_MS = 20_000;
  * Opens a MoQ session to the simulator-server described by `info`.
  *
  * In Node, call `installNodeWebTransport()` from `@swmansion/argent-cloud-sdk/node`
- * first — there is no built-in WebTransport there.
+ * first — there is no built-in WebTransport there. Where it reports no QUIC,
+ * only an endpoint with `websocket_url` connects.
  */
 export async function connectMoq(info: MoqInfo, options: ConnectOptions = {}) {
   const url = withToken(info.url, info.token);
@@ -38,6 +39,9 @@ export async function connectMoq(info: MoqInfo, options: ConnectOptions = {}) {
   try {
     return await Connection.connect(url, {
       webtransport: {
+        // Every endpoint is QUIC or the WebSocket below. A client that
+        // retries over HTTP/2 only delays the real error.
+        requireUnreliable: true,
         ...options.webtransport,
         serverCertificateHashes: [{ algorithm: "sha-256", value: fingerprint }],
       },
