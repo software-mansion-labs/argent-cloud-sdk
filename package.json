@@ -40,6 +40,8 @@
     "prepack": "npm run build"
   },
   "peerDependencies": {
+    "@fails-components/webtransport": "^1.6.8",
+    "@fails-components/webtransport-transport-http3-quiche": "^1.6.8",
     "@moq/net": "^0.3.5",
     "@moq/watch": "^0.5.4",
     "ws": "*"
@@ -49,6 +51,9 @@
       "optional": true
     },
     "@fails-components/webtransport": {
+      "optional": true
+    },
+    "@fails-components/webtransport-transport-http3-quiche": {
       "optional": true
     },
     "ws": {

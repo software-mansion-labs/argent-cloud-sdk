@@ -149,8 +149,20 @@ the first connect:
 ```ts
 import { installNodeWebTransport } from "@swmansion/argent-cloud-sdk/node";
 
-await installNodeWebTransport();
+const quic = await installNodeWebTransport();
+if (!quic.available) console.warn(quic.cause.message);
 ```
+
+QUIC needs `@fails-components/webtransport` and the native addon of
+`@fails-components/webtransport-transport-http3-quiche`. The addon's install
+script downloads the binary, so a package manager that runs no install scripts
+leaves it missing. `installNodeWebTransport()` then installs no WebTransport and
+returns the reason, as it does when either package is not installed. `connectMoq` still reaches an endpoint that offers
+`websocket_url`, over the WebSocket; any other endpoint fails with
+`no transport available`.
+
+The result holds until the process restarts. Node keeps the failed load of the
+addon, so after you let the install script run, restart the process.
 
 ## The input protocol
 

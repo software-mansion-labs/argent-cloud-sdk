@@ -7,6 +7,9 @@
  */
 declare module "@fails-components/webtransport" {
   export const WebTransport: unknown;
-  /** Resolves once the bundled libquiche binding has loaded. */
+  /** Settles once the attempt to load the libquiche binding ends; never rejects. */
   export const quicheLoaded: Promise<unknown>;
 }
+
+/** The native QUIC addon. Importing it throws when its binary is missing. */
+declare module "@fails-components/webtransport-transport-http3-quiche";

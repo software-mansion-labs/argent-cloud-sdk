@@ -15,8 +15,14 @@ export default defineConfig({
   sourcemap: true,
   target: "es2022",
   splitting: false,
-  // Peers are supplied by the consumer. The two Node-only ones are dynamically
+  // Peers are supplied by the consumer. The Node-only ones are dynamically
   // imported and may not be installed at all, so esbuild must not try to
   // resolve them at build time.
-  external: ["@moq/net", "@moq/watch", "@fails-components/webtransport", "ws"],
+  external: [
+    "@moq/net",
+    "@moq/watch",
+    "@fails-components/webtransport",
+    "@fails-components/webtransport-transport-http3-quiche",
+    "ws",
+  ],
 });
