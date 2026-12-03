@@ -26,6 +26,10 @@ let ready: Promise<NodeQuic> | null = null;
  * endpoint serves, so installing it would turn a missing addon into a failed
  * handshake on every connect.
  *
+ * The answer holds for the life of the process. Node keeps a failed load of
+ * the addon, so QUIC that is missing now stays missing until a restart, also
+ * after the installation is fixed.
+ *
  * Requires the optional `ws` peer, and for QUIC the optional
  * `@fails-components/webtransport` and
  * `@fails-components/webtransport-transport-http3-quiche` peers.
@@ -83,11 +87,9 @@ function didNotLoad(peer: string, cause: unknown): Error {
 function addonNotBuilt(cause: unknown): Error {
   return new Error(
     `QUIC is unavailable: the native addon of ${QUIC_ADDON} did not load (${firstLine(cause)}). ` +
-      `Its install script downloads the binary and has not run. A second install does not ` +
-      `run it for a package that is already installed, so run it directly: ` +
-      `\`pnpm approve-builds ${QUIC_ADDON}\`, \`bun pm trust ${QUIC_ADDON}\`, or ` +
-      `\`npm rebuild ${QUIC_ADDON}\`. For a global install add -g ` +
-      `(bun: \`bun pm -g trust\`).`,
+      `Its install script downloads the binary, and the package manager did not run it. ` +
+      `Allow that script and run it with the package manager's own command; a second install ` +
+      `alone does not run it. Then restart this process: Node does not retry a failed load.`,
     { cause },
   );
 }

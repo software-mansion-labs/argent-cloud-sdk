@@ -161,6 +161,9 @@ returns the reason, as it does when either package is not installed. `connectMoq
 `websocket_url`, over the WebSocket; any other endpoint fails with
 `no transport available`.
 
+The result holds until the process restarts. Node keeps the failed load of the
+addon, so after you let the install script run, restart the process.
+
 ## The input protocol
 
 Input is protobuf `DataChannelCommand` frames on three MoQ tracks: `keys` carries
