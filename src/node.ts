@@ -83,9 +83,11 @@ function didNotLoad(peer: string, cause: unknown): Error {
 function addonNotBuilt(cause: unknown): Error {
   return new Error(
     `QUIC is unavailable: the native addon of ${QUIC_ADDON} did not load (${firstLine(cause)}). ` +
-      `Its install script downloads the binary, so let that script run and reinstall: ` +
-      `in pnpm allow the package's build, in bun list it in trustedDependencies, ` +
-      `and in npm or yarn do not pass --ignore-scripts.`,
+      `Its install script downloads the binary and has not run. A second install does not ` +
+      `run it for a package that is already installed, so run it directly: ` +
+      `\`pnpm approve-builds ${QUIC_ADDON}\`, \`bun pm trust ${QUIC_ADDON}\`, or ` +
+      `\`npm rebuild ${QUIC_ADDON}\`. For a global install add -g ` +
+      `(bun: \`bun pm -g trust\`).`,
     { cause },
   );
 }
